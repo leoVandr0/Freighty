@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(cd \"D:\\\\Users\\\\leonard\\\\OneDrive\\\\Desktop\\\\that-project\\\\truck_hub\"; $env:npm_config_cache = \"D:\\\\npm-cache\"; npx tsc --noEmit 2>&1 | Select-Object -First 80)",
+      "PowerShell(cd \"D:\\\\Users\\\\leonard\\\\OneDrive\\\\Desktop\\\\that-project\\\\truck_hub\"; $env:npm_config_cache = \"D:\\\\npm-cache\"; npx next build 2>&1)"
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "shadcn",
+    "supabase",
+    "sentry"
+  ]
+}
