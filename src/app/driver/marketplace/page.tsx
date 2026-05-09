@@ -1,17 +1,19 @@
 import { createClient } from "@/lib/supabase/server";
 import { DashboardHeader } from "@/components/layout/dashboard-header";
 import { MarketplaceClient } from "@/components/driver/marketplace-client";
+import { redirect } from "next/navigation";
 
 export const metadata = { title: "Load Marketplace" };
 
 export default async function MarketplacePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth/login");
 
   const { data: driver } = await supabase
     .from("drivers")
     .select("id, kyc_status")
-    .eq("profile_id", user!.id)
+    .eq("profile_id", user.id)
     .single();
 
   const { data: loads } = await supabase

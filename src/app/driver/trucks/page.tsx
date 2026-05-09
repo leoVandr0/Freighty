@@ -1,12 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import { DashboardHeader } from "@/components/layout/dashboard-header";
 import { TrucksClient } from "@/components/driver/trucks-client";
+import { redirect } from "next/navigation";
 
 export const metadata = { title: "My Trucks" };
 
 export default async function TrucksPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth/login");
 
   const { data: driver } = await supabase
     .from("drivers")

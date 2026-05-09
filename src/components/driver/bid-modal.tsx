@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { Loader2, MapPin, DollarSign } from "lucide-react";
+import { Loader2, MapPin, DollarSign, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -33,8 +35,9 @@ interface BidModalProps {
 
 export function BidModal({ load, driverId, onClose }: BidModalProps) {
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
-  const { data: trucks } = useQuery({
+  const { data: trucks, isLoading: trucksLoading } = useQuery({
     queryKey: ["driver-trucks", driverId],
     queryFn: async () => {
       const supabase = createClient();
@@ -68,6 +71,7 @@ export function BidModal({ load, driverId, onClose }: BidModalProps) {
       toast({ title: "Bid failed", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Bid placed!", description: "The shipper will review your bid." });
+      router.refresh();
       onClose();
     }
     setLoading(false);
@@ -97,16 +101,26 @@ export function BidModal({ load, driverId, onClose }: BidModalProps) {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
             <Label>Select truck *</Label>
-            <Select onValueChange={(v) => setValue("truck_id", v)}>
+            <Select onValueChange={(v) => setValue("truck_id", v)} disabled={trucksLoading}>
               <SelectTrigger>
-                <SelectValue placeholder="Choose your truck" />
+                <SelectValue placeholder={trucksLoading ? "Loading trucks…" : "Choose your truck"} />
               </SelectTrigger>
               <SelectContent>
-                {trucks?.map((t) => (
-                  <SelectItem key={t.id} value={t.id}>
-                    {t.year} {t.make} {t.model} · {t.plate_number}
-                  </SelectItem>
-                ))}
+                {!trucksLoading && trucks?.length === 0 ? (
+                  <div className="flex flex-col items-center gap-1.5 py-4 px-3 text-center text-sm text-muted-foreground">
+                    <Truck className="w-5 h-5" />
+                    <span>No active trucks.</span>
+                    <Link href="/driver/trucks" className="text-brand-600 underline font-medium text-xs" onClick={onClose}>
+                      Add a truck in My Trucks →
+                    </Link>
+                  </div>
+                ) : (
+                  trucks?.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.year} {t.make} {t.model} · {t.plate_number}
+                    </SelectItem>
+                  ))
+                )}
               </SelectContent>
             </Select>
             {errors.truck_id && <p className="text-destructive text-xs">{errors.truck_id.message}</p>}

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, MapPin, Package, Clock, Filter, Zap, X } from "lucide-react";
+import { Search, MapPin, Package, Clock, Filter, Zap, X, AlertCircle } from "lucide-react";
+import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,6 +44,14 @@ export function MarketplaceClient({ loads, driver }: { loads: Load[]; driver: Dr
   const [search, setSearch] = useState("");
   const [cargoFilter, setCargoFilter] = useState("all");
   const [selectedLoad, setSelectedLoad] = useState<Load | null>(null);
+
+  const kycState = driver === null
+    ? "no-profile"
+    : driver.kyc_status === "approved"
+      ? "approved"
+      : driver.kyc_status === "rejected"
+        ? "rejected"
+        : "pending";
 
   const filtered = loads.filter((l) => {
     const matchesSearch =
@@ -88,6 +97,30 @@ export function MarketplaceClient({ loads, driver }: { loads: Load[]; driver: Dr
           ))}
         </div>
       </div>
+
+      {kycState !== "approved" && (
+        <div className={cn(
+          "flex items-start gap-3 rounded-lg border px-4 py-3 text-sm",
+          kycState === "rejected" && "border-red-200 bg-red-50 text-red-800",
+          kycState === "pending"  && "border-amber-200 bg-amber-50 text-amber-800",
+          kycState === "no-profile" && "border-blue-200 bg-blue-50 text-blue-800",
+        )}>
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          <span>
+            {kycState === "no-profile" && (
+              <>You need to complete your driver profile before placing bids.{" "}
+                <Link href="/driver/kyc" className="underline font-medium">Start KYC →</Link>
+              </>
+            )}
+            {kycState === "pending" && "Your KYC verification is under review. You'll be able to bid once approved."}
+            {kycState === "rejected" && (
+              <>Your KYC verification was rejected. Please resubmit.{" "}
+                <Link href="/driver/kyc" className="underline font-medium">Resubmit KYC →</Link>
+              </>
+            )}
+          </span>
+        </div>
+      )}
 
       <div className="text-sm text-muted-foreground">
         {filtered.length} load{filtered.length !== 1 ? "s" : ""} available

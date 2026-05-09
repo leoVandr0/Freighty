@@ -10,6 +10,8 @@ export type CargoType = "general" | "refrigerated" | "hazardous" | "oversized" |
 export type TrailerType = "flatbed" | "enclosed" | "refrigerated" | "tanker" | "lowboy" | "step_deck" | "double_drop" | "other";
 export type UrgencyLevel = "standard" | "express" | "urgent";
 export type DisputeStatus = "open" | "under_review" | "resolved_shipper" | "resolved_driver" | "closed";
+export type PaymentMethodType = "ecocash" | "omari" | "cash_on_delivery";
+export type PaymentMethodVerificationStatus = "pending" | "verified" | "rejected";
 export type NotificationType = "bid_received" | "bid_accepted" | "bid_rejected" | "load_assigned" | "driver_en_route" | "driver_arrived" | "delivery_completed" | "payment_released" | "kyc_approved" | "kyc_rejected" | "new_message" | "dispute_opened" | "dispute_resolved" | "system";
 
 export interface Database {
@@ -28,6 +30,7 @@ export interface Database {
           role: UserRole;
           is_active: boolean;
           is_verified: boolean;
+          payment_verified: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -288,6 +291,25 @@ export interface Database {
         };
         Insert: Omit<Database["public"]["Tables"]["disputes"]["Row"], "id" | "created_at" | "updated_at">;
         Update: Partial<Database["public"]["Tables"]["disputes"]["Row"]>;
+      };
+      payment_methods: {
+        Row: {
+          id: string;
+          user_id: string;
+          type: PaymentMethodType;
+          account_number: string | null;
+          account_name: string | null;
+          proof_url: string | null;
+          verification_status: PaymentMethodVerificationStatus;
+          verification_notes: string | null;
+          verified_at: string | null;
+          verified_by: string | null;
+          is_default: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<Database["public"]["Tables"]["payment_methods"]["Row"], "id" | "created_at" | "updated_at">;
+        Update: Partial<Database["public"]["Tables"]["payment_methods"]["Row"]>;
       };
     };
     Views: {

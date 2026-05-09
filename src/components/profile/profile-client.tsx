@@ -4,7 +4,7 @@ import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Camera, Loader2, CheckCircle2, Star } from "lucide-react";
+import { Camera, Loader2, CheckCircle2, Star, ShieldCheck, CreditCard } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,7 @@ export interface ProfileData {
   avatar_url: string | null;
   role: string;
   is_verified: boolean;
+  payment_verified?: boolean;
   created_at: string;
 }
 
@@ -155,6 +156,16 @@ export function ProfileClient({
                 <Badge className={ROLE_COLOR[profile.role] ?? "bg-gray-100 text-gray-600"}>
                   {profile.role}
                 </Badge>
+                {profile.is_verified && (
+                  <Badge className="bg-green-100 text-green-700">
+                    <ShieldCheck className="w-3 h-3 mr-1" /> KYC Verified
+                  </Badge>
+                )}
+                {profile.payment_verified && (
+                  <Badge className="bg-blue-100 text-blue-700">
+                    <CreditCard className="w-3 h-3 mr-1" /> Payment Verified
+                  </Badge>
+                )}
                 <span className="text-xs text-muted-foreground">
                   Member since {new Date(profile.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                 </span>
